@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CardioChart</title>
+<style>
+</style>
+</head>
+<body>
+
+    <!-- screen 1 -->
+    <div id="home-screen">
+        <h1>Cardiology Chart</h1>
+        <input type="text" id="patient-name" placeholder="Enter patient name" /><br>
+        <button onclick="openProfile()">Open Profile</button>
+    </div>
+
+    <!-- screen 2 (initially hidden) -->
+    <div id="profile" style="display:none;">
+        <h1 id="profile-name"></h1>
+
+        <input type="text" id = "Current Concerns" placeholder="What did the patient come in for?">
+        <button onclick="save()">Save</button>
+
+        <div>
+            <h1> General Vitals </h1>
+            <label for="weight">Weight: </label>
+            <input type="text" id="weight" placeholder="Enter weight"><br>
+
+            <label for="temperature">Temperature: </label>
+            <input type="text" id="temperature" placeholder="Enter temperature"><br>
+
+            <label for="restingbp">Resting Blood Pressure: </label>
+            <input type="text" id="restingbp" placeholder="Enter blood pressure"><br>
+
+            <label for="restingheart">Resting Heart Rate: </label>
+            <input type="text" id="restingheart" placeholder="Enter heart rate"><br>
+
+            <label for="spo2">Oxygen Saturation: </label>
+            <input type="text" id="spo2" placeholder="Enter oxygen levels"><br>  
+        </div>
+
+        <div>
+            <h1> Heart-specific Vitals </h1>
+            <label for="chestpain">Chest Pain Type: </label>
+            <select id="chestpain">
+                <option value="blank"></option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select><br>
+
+            <label for="ecg">Resting ECG Results: </label>
+            <select id="ecg">
+                <option value="blank"></option>
+                <option value="0">0</option> <!--low-->
+                <option value="1">1</option> <!--moderate-->
+                <option value="2">2</option> <!--high-->
+            </select><br>
+
+            <label for="cholesterol">Serum Cholesterol: </label>
+            <input type="text" id="cholesterol" placeholder="Enter cholesterol"><br>
+
+            <label for="bloodsugar">Fasting Blood Sugar > 120 mg/dL: </label>
+            <select id="bloodsugar">
+                <option value="blank"></option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select><br>
+
+            <label for="maxheart">Maximum Heart Rate: </label>
+            <input type="text" id="maxheart" placeholder="Enter heart rate"><br>
+
+            <label for="angina">Exercise-Induced Angina: </label>
+            <select id="angina">
+                <option value="blank"></option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select><br>
+
+            <label for="oldpeak">Oldpeak: </label>
+            <input type="text" id="oldpeak" placeholder="Enter oldpeak"><br>
+
+            <label for="stslope">ST Slope: </label>
+            <select id="stslope">
+                <option value="blank"></option>
+                <option value="0">0</option> <!--upsloping-->
+                <option value="1">1</option> <!--flat-->
+                <option value="2">2</option> <!--downsloping-->
+            </select><br>
+
+            <label for="vessels">Major Vessels Colored: </label>
+            <select id="vessels">
+                <option value="blank"></option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select><br>
+
+            <label for="thal">Thal: </label>
+            <select id="thal">
+                <option value="blank"></option>
+                <option value="0">0</option> <!--normal-->
+                <option value="1">1</option> <!--fixed defect-->
+                <option value="2">2</option> <!--reversible defect-->
+            </select><br>
+        </div>
+
+        <button onclick="runDiagnostics()">Run AI Diagnostics</button><br>
+        <p>Warning: AI Diagnostics is just a suggestion, and will not always be correct. Please use your best clinical judgment before trusting the results.<p>
+        
+        <div id="ai-results" style="display:none; margin-top:20px;">
+        <h2>AI Diagnostic Recommendations</h2>
+        <div id="ai-output" style="text-align:left; white-space:pre-wrap;"></div>
+
+    </div>
+    
+    <script>
+        function openProfile() {
+            let name = document.getElementById("patient-name").value;
+
+            document.getElementById("profile-name").innerHTML = name;
+
+            document.getElementById("home-screen").style.display = "none";
+            document.getElementById("profile").style.display = "block";
+        }
+
+
+        function save() {
+        
+            let concern = document.getElementById("Current Concerns").value;
+    
+            if (!concern) {
+                alert("Please enter a concern before saving.");
+                return;
+            }
+
+            alert("Saved: " + concern);
+
+        }
+
+    async function runDiagnostics() {
+        let vitals = {
+        weight: document.getElementById("weight").value,
+        temperature: document.getElementById("temperature").value,
+        restingbp: document.getElementById("restingbp").value,
+        restingheart: document.getElementById("restingheart").value,
+        spo2: document.getElementById("spo2").value,
+        chestpain: document.getElementById("chestpain").value,
+        ecg: document.getElementById("ecg").value,
+        cholesterol: document.getElementById("cholesterol").value,
+        bloodsugar: document.getElementById("bloodsugar").value,
+        maxheart: document.getElementById("maxheart").value,
+        angina: document.getElementById("angina").value,
+        oldpeak: document.getElementById("oldpeak").value,
+        stslope: document.getElementById("stslope").value,
+        vessels: document.getElementById("vessels").value,
+        thal: document.getElementById("thal").value
+    };
+
+     let response = await fetch('/run_diagnostics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(vitals)
+    });
+
+    let data = await response.json();
+
+    document.getElementById("ai-output").innerHTML = "Analyzing vitals...";
+    document.getElementById("ai-results").style.display = "block";
+
+    let response = await fetch("/run_diagnostics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vitals)
+    });
+
+    let data = await response.json();
+    document.getElementById("ai-output").innerHTML = data.result;
+    }
+
+    </script>
+
+</body>
+</html>

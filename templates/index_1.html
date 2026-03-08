@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CardioChart</title>
+    <style>
+        body {
+            background-color: #f8f9fa; /* choose background color */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* choose fonts */
+            display: flex; /* automatic alignment */
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;  /*  defualt color for the items appearing on this screen (buttons, etc.) */
+        }
+
+        /* Container for the screens */
+        #home-screen, #profile {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+
+        /* 2. Styling the Buttons */
+        button {
+            background-color: #007bff; /* Medical Blue */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+
+        /* Styling Inputs */
+        input[type="text"] {
+            width: 90%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #007bff;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .subtitle-row {
+            display: flex;
+            justify-content: center; /* Centers them horizontally */
+            align-items: baseline;   /* Aligns the bottom of the text */
+            gap: 2.5px;                /* Adds a tiny space between the age and sex */
+            color: #555;             /* Makes the age/sex slightly lighter than the name */
+            margin-top: -30px;       /* Pulls it closer to the name above it */
+            margin-bottom: 10px;
+        }
+
+        .subtitle-row h3 {
+            margin: 0;
+            font-weight: 400;       
+        }
+        .table-container {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px; /* The rounding */
+            overflow: hidden;    /* Prevents table corners from poking out */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse; /* Standard for clean lines */
+            font-size: 14px;
+            text-align: left;
+        }
+
+        th, td {    
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f1f3f5;
+            color: #495057;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        tr:last-child td {
+            border-bottom: none; /* Clean look for the last row */
+        }
+
+        td:first-child {
+            font-weight: bold;
+            color: #007bff;
+            width: 40%;
+        }
+        #profile {
+            width: 800px !important; /* Overriding the previous 350px */
+        }
+
+        .profile-content {
+            display: flex;
+            gap: 30px; /* Space between columns */
+            margin-top: 20px;
+            text-align: left; /* Align text to the left for better readability */
+        }
+
+        .column-left {
+            flex: 1; /* Takes up equal space */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .column-right {
+            flex: 1; /* Makes the table side slightly wider than the input side */
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- screen 1 -->
+    <div id="home-screen">
+        <h1>CardioChart</h1>
+        <input type="text" id="patient-name" placeholder="Enter patient name" />
+        <button onclick="openProfile()">Open Profile</button>
+    </div>
+
+    <!-- screen 2 (initially hidden) -->
+  <div id="profile" style="display:none;">
+    <h1 id="profile-name"></h1>
+    <div class="subtitle-row">
+        <h3 id="age"></h3>
+        <span>, </span> <h3 id="sex"></h3>
+    </div>
+
+    <div class="profile-content">
+        
+        <div class='column-left'>
+    <div id="step-1">
+        <label for="Current Concerns">Current Concerns</label>
+        <input type="text" id="input-concerns" placeholder="What did the patient come in for?">
+        <button onclick="saveStep(1, 2, 'concerns-text', 'input-concerns')">Save</button>
+    </div>
+
+    <div id="step-2" style="display:none;">
+        <label for="weight">Weight: </label>
+        <input type="text" id="input-weight" placeholder="Enter weight">
+        <button onclick="saveStep(2, 3, 'weight-text', 'input-weight')">Save</button>
+    </div>
+
+    <div id="step-3" style="display:none;">
+        <label for="temperature">Temperature: </label>
+        <input type="text" id="input-temp" placeholder="Enter temperature">
+        <button onclick="saveStep(3, 4, 'temp-text', 'input-temp')">Save</button>
+    </div>
+
+    <div id="step-4" style="display:none;">
+        <label for="restingbp">Resting Blood Pressure: </label>
+        <input type="text" id="input-bp" placeholder="Enter blood pressure">
+        <button onclick="saveStep(4, 5, 'bp-text', 'input-bp')">Save</button>
+    </div>
+
+    <div id="step-5" style="display:none;">
+        <label for="restingheart">Resting Heart Rate: </label>
+        <input type="text" id="input-heart" placeholder="Enter heart rate">
+        <button onclick="saveStep(5, 6, 'heart-text', 'input-heart')">Save</button>
+    </div>
+
+    <div id="step-6" style="display:none;">
+        <label for="spo2">Oxygen Saturation: </label>
+        <input type="text" id="input-spo2" placeholder="Enter oxygen levels">
+        <button onclick="saveStep(6, 7, 'spo2-text', 'input-spo2')">Save</button>
+    </div>
+
+    <div id='step-7' style='display:none;'>
+        <label for="chestpain">Chest Pain Type: </label>
+            <select id="chestpain">
+                <option value="blank"></option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select><br>
+            <button onclick="saveStep(7, 8, 'chestpain-value', 'chestpain')">Save</button>
+    </div>
+    <div id="step-8" style="display:none;">
+            <label for="ecg">Resting ECG Results: </label>
+            <select id="ecg">
+                <option value="blank"></option>
+                <option value="0">0</option> <!--low-->
+                <option value="1">1</option> <!--moderate-->
+                <option value="2">2</option> <!--high-->
+            </select><br>
+            <button onclick="saveStep(8, 9, 'ecg-value', 'ecg')">Save</button>
+    </div>
+    <div id="step-9" style="display:none;">
+            <label for="cholesterol">Serum Cholesterol: </label>
+            <input type="text" id="cholesterol" placeholder="Enter cholesterol"><br>
+            <button onclick="saveStep(9, 10, 'cholesterol-value', 'cholesterol')">Save</button>
+    </div>
+    <div id="step-10" style="display:none;">
+            <label for="bloodsugar">Fasting Blood Sugar > 120 mg/dL: </label>
+            <select id="bloodsugar">
+                <option value="blank"></option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select><br>
+            <button onclick="saveStep(10, 11, 'bloodsugar-value', 'bloodsugar')">Save</button>
+    </div>
+    <div id="step-11" style="display:none;">
+            <label for="maxheart">Maximum Heart Rate: </label>
+            <input type="text" id="maxheart" placeholder="Enter heart rate"><br>
+            <button onclick="saveStep(11, 12, 'maxheart-value', 'maxheart')">Save</button>
+    </div>
+    <div id="step-12" style="display:none;">
+            <label for="angina">Exercise-Induced Angina: </label>
+            <select id="angina">
+                <option value="blank"></option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select><br>
+            <button onclick="saveStep(12, 13, 'angina-value', 'angina')">Save</button>
+    </div>
+    <div id="step-13" style="display:none;">
+            <label for="oldpeak">Oldpeak: </label>
+            <input type="text" id="oldpeak" placeholder="Enter oldpeak"><br>
+            <button onclick="saveStep(13, 14, 'oldpeak-value', 'oldpeak')">Save</button>
+    </div>
+    <div id="step-14" style="display:none;">
+            <label for="stslope">ST Slope: </label>
+            <select id="stslope">
+                <option value="blank"></option>
+                <option value="0">0</option> <!--upsloping-->
+                <option value="1">1</option> <!--flat-->
+                <option value="2">2</option> <!--downsloping-->
+            </select><br>
+            <button onclick="saveStep(14, 15, 'stslope-value', 'stslope')">Save</button>
+    </div>
+    <div id="step-15" style="display:none;">
+            <label for="vessels">Major Vessels Colored: </label>
+            <select id="vessels">
+                <option value="blank"></option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select><br>
+            <button onclick="saveStep(15, 16, 'vessels-value', 'vessels')">Save</button>
+    </div>
+    <div id="step-16" style="display:none;">
+            <label for="thal">Thal: </label>
+            <select id="thal">
+                <option value="blank"></option>
+                <option value="0">0</option> <!--normal-->
+                <option value="1">1</option> <!--fixed defect-->
+                <option value="2">2</option> <!--reversible defect-->
+            </select><br>
+            <button onclick="saveStep(16, null, 'thal-value', 'thal')">Save</button>
+    </div>
+
+    <div id="saved-info" style="display:none;">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th colspan="2">Active Visit Notes</th></tr>
+                </thead>
+                <tbody id="active-notes-body">
+                    <tr><td>Current Concerns</td><td id="concerns-text"></td></tr>  
+                    <tr style="display:none;"><td>Age</td><td id="age-value"></td></tr>
+                    <tr style="display:none;"><td>Sex</td><td id="sex-value"></td></tr>
+                    <tr style="display:none;"><td>Weight</td><td id="weight-text"></td></tr>
+                    <tr style="display:none;"><td>Temperature</td><td id="temp-text"></td></tr>
+                    <tr style="display:none;"><td>Blood Pressure</td><td id="bp-text"></td></tr>
+                    <tr style="display:none;"><td>Heart Rate</td><td id="heart-text"></td></tr>
+                    <tr style="display:none;"><td>O2 Saturation</td><td id="spo2-text"></td></tr>
+                    <tr style="display:none;"><td>Chest Pain Type</td><td id="chestpain-value"></td></tr>
+                    <tr style="display:none;"><td>ECG Results</td><td id="ecg-value"></td></tr>
+                    <tr style="display:none;"><td>Serum Cholesterol</td><td id="cholesterol-value"></td></tr>
+                    <tr style="display:none;"><td>Blood Sugar > 120</td><td id="bloodsugar-value"></td></tr>
+                    <tr style="display:none;"><td>Max Heart Rate</td><td id="maxheart-value"></td></tr>
+                    <tr style="display:none;"><td>Exercise Angina</td><td id="angina-value"></td></tr>
+                    <tr style="display:none;"><td>Oldpeak</td><td id="oldpeak-value"></td></tr>
+                    <tr style="display:none;"><td>ST Slope</td><td id="stslope-value"></td></tr>
+                    <tr style="display:none;"><td>Major Vessels</td><td id="vessels-value"></td></tr>
+                    <tr style="display:none;"><td>Thal</td><td id="thal-value"></td></tr>
+            </tbody>
+            </table>
+        </div>
+    </div> </div> <div class="column-right">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Past Illnesses</td><td id="table-illnesses"></td></tr>
+                    <tr><td>Medications</td><td id="table-meds"></td></tr>
+                    <tr><td>Allergies</td><td id="table-allergies"></td></tr>
+                    <tr><td>Medical History</td><td id="table-history"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button onclick="runDiagnostics()" style="margin-top: 20px;">Run AI Diagnostics</button>
+        <h2 id="identification">Is heart disease likely or unlikely?</h2>
+    </div> 
+</div> </div>
+
+    <script>
+        async function openProfile() {
+            let name = document.getElementById("patient-name").value;
+
+            if (!name) { /* catch situations where no name is entered */
+                alert("Please enter a name");
+                return;
+             }
+
+            try {
+                let response = await fetch(`/get_patient/${name}`); /* feeds the patient name to the background function */
+        
+            if (!response.ok) {
+                alert("Patient record not found in database.");
+                return;
+            }
+
+            let data = await response.json(); /* save what get_patient returns */
+
+            document.getElementById("profile-name").innerHTML = data['Name'];
+        
+            document.getElementById("age").innerHTML = data['Age'];
+            document.getElementById("sex").innerHTML = data['Sex'];
+            document.getElementById("table-illnesses").innerHTML = data['Illnesses'];
+            document.getElementById('table-meds').innerHTML = data['Medications'];
+            document.getElementById('table-allergies').innerHTML = data["Allergies"];
+            document.getElementById('table-history').innerHTML = data["History"];
+            document.getElementById("home-screen").style.display = "none";
+            document.getElementById("profile").style.display = "block";
+            
+            console.log("Full patient record:", data);
+
+        } catch (error) {
+            console.error("Error fetching patient:", error);
+        }
+    }
+
+        function saveStep(currentStepNum, nextStepNum, tableCellId, inputId) {
+            let inputEl = document.getElementById(inputId);
+            let val = inputEl.value;
+
+            if (!val || val === "blank") {
+                alert("Please select or enter a value.");
+                return;
+            }
+
+            let targetCell = document.getElementById(tableCellId);
+    
+            if (targetCell) {
+                targetCell.innerHTML = val;
+                targetCell.closest('tr').style.display = "table-row";
+                document.getElementById("saved-info").style.display = "block";
+            }
+
+            document.getElementById("step-" + currentStepNum).style.display = "none";
+
+            if (nextStepNum) {
+                document.getElementById("step-" + nextStepNum).style.display = "block";
+            }
+    }
+
+    async function runDiagnostics() {
+        const patientData = {
+            age: document.getElementById("age").innerText,
+            sex: document.getElementById("sex").innerText,
+            chestpain: document.getElementById("chestpain-value").innerText,
+            bp: document.getElementById("bp-text").innerText,
+            cholesterol: document.getElementById("cholesterol-value").innerText,
+            bloodsugar: document.getElementById("bloodsugar-value").innerText,
+            ecg: document.getElementById("ecg-value").innerText,
+            maxheart: document.getElementById("maxheart-value").innerText,
+            angina: document.getElementById("angina-value").innerText,
+            oldpeak: document.getElementById("oldpeak-value").innerText,
+            stslope: document.getElementById("stslope-value").innerText,
+            vessels: document.getElementById("vessels-value").innerText,
+            thal: document.getElementById("thal-value").innerText
+        };
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(patientData)
+            });
+
+            const result = await response.json();
+            document.getElementById('identification').innerText = result
+            
+        } catch (error) {
+            console.error("Error sending data:", error);
+        }
+    }
+    </script>
+
+</body>
+</html>
